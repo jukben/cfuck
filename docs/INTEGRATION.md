@@ -38,7 +38,7 @@ cfuck calls:
 
 ```sh
 claude -p "<prompt>" --model haiku \
-  --strict-mcp-config --mcp-config /dev/null \
+  --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
   --disallowedTools '*' --setting-sources ''
 ```
 

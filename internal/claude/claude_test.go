@@ -58,7 +58,7 @@ func TestCLICorrectorUsesSlimFlagsAndParses(t *testing.T) {
 		t.Fatalf("candidates = %v", got)
 	}
 	joined := strings.Join(fr.gotArgs, " ")
-	for _, want := range []string{"-p", "--model haiku", "--strict-mcp-config", "--mcp-config /dev/null", "--disallowedTools", "--setting-sources"} {
+	for _, want := range []string{"-p", "--model haiku", "--strict-mcp-config", `--mcp-config {"mcpServers":{}}`, "--disallowedTools", "--setting-sources"} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("args missing %q: %v", want, fr.gotArgs)
 		}

@@ -17,11 +17,17 @@ type CLICorrector struct {
 	Timeout time.Duration
 }
 
+// emptyMCPConfig is an inline MCP config with no servers. Combined with
+// --strict-mcp-config it prevents any MCP server from being loaded, trimming
+// claude's startup cost (the corrector needs no MCP). An empty file such as
+// /dev/null is rejected as invalid JSON, so we pass an explicit object.
+const emptyMCPConfig = `{"mcpServers":{}}`
+
 func (cc CLICorrector) args(prompt string) []string {
 	return []string{
 		"-p", prompt,
 		"--model", cc.Model,
-		"--strict-mcp-config", "--mcp-config", "/dev/null",
+		"--strict-mcp-config", "--mcp-config", emptyMCPConfig,
 		"--disallowedTools", "*",
 		"--setting-sources", "",
 	}

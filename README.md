@@ -55,7 +55,7 @@ Run a command. If it goes wrong, type `fk`:
 1. The `fk` shell function passes your last command and its exit code to `cfuck correct`.
 2. cfuck re-runs the failed command (guarded — see Safety) to capture its error output.
 3. It sends the command + output + shell/OS/cwd context to `claude -p --model haiku`, using a
-   **slim cold path** (`--strict-mcp-config --mcp-config /dev/null --disallowedTools '*'
+   **slim cold path** (`--strict-mcp-config --mcp-config '{"mcpServers":{}}' --disallowedTools '*'
    --setting-sources ''`) so no MCP servers, tools, or settings are loaded — this keeps latency
    down since a corrector needs none of them.
 4. Claude returns a JSON array of candidate commands; cfuck renders the menu and prints your
