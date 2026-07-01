@@ -1,0 +1,9 @@
+# ~/.config/cfuck/config.toml — all keys optional; shown values are the defaults.
+model = "haiku"
+alias = "fk"
+max_candidates = 3
+timeout_seconds = 20
+
+# deny_patterns / require_confirm_patterns override the built-in lists entirely.
+# deny_patterns = ['\brm\b', '\bgit\s+push\b']
+# require_confirm_patterns = ['\brm\b', '\bgit\s+push\b']
