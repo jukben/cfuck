@@ -23,3 +23,10 @@ func TestDispatchUnknown(t *testing.T) {
 		t.Fatalf("exit = %d, want 2", code)
 	}
 }
+
+func TestCorrectMissingLastExitsOne(t *testing.T) {
+	var out bytes.Buffer
+	if code := dispatch([]string{"correct"}, &out); code != 1 {
+		t.Fatalf("exit = %d, want 1", code)
+	}
+}
