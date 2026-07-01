@@ -61,12 +61,22 @@ func runCorrect(args []string, stdout io.Writer) int {
 	timeout := time.Duration(cfg.TimeoutSeconds) * time.Second
 	cwd, _ := os.Getwd()
 
+	// Progress spinner renders on /dev/tty (never stdout, which the shim
+	// captures). If the tty can't be opened, Progress stays nil and Correct
+	// simply skips it.
+	var progress app.Progress
+	if tty, err := os.OpenFile("/dev/tty", os.O_WRONLY, 0); err == nil {
+		defer tty.Close()
+		progress = ui.NewSpinner(tty, "asking claude…")
+	}
+
 	deps := app.Deps{
 		Config:      cfg,
 		Corrector:   claude.CLICorrector{Runner: runner, Model: cfg.Model, Timeout: timeout},
 		Capturer:    rerun.Capturer{Runner: runner, Matcher: matcher, Timeout: timeout},
 		NeedConfirm: matcher.NeedsConfirm,
 		Select:      ui.Select,
+		Progress:    progress,
 	}
 	chosen, ok, err := app.Correct(context.Background(), deps, app.Input{
 		Shell: *shell, Last: *last, ExitCode: *exit, Cwd: cwd,

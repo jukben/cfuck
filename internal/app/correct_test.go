@@ -47,6 +47,28 @@ func TestCorrectHappyPath(t *testing.T) {
 	}
 }
 
+type fakeProgress struct{ started, stopped int }
+
+func (f *fakeProgress) Start() { f.started++ }
+func (f *fakeProgress) Stop()  { f.stopped++ }
+
+func TestCorrectDrivesProgress(t *testing.T) {
+	fp := &fakeProgress{}
+	d := Deps{
+		Config:    config.Defaults(),
+		Corrector: &fakeCorrector{cands: []string{"git status"}},
+		Capturer:  fakeCapturer{out: "err"},
+		Progress:  fp,
+		Select:    func(c []string, _ func(string) bool) (string, bool) { return c[0], true },
+	}
+	if _, _, err := Correct(context.Background(), d, Input{Last: "git stauts"}); err != nil {
+		t.Fatalf("err = %v", err)
+	}
+	if fp.started != 1 || fp.stopped != 1 {
+		t.Fatalf("progress not driven once: started=%d stopped=%d", fp.started, fp.stopped)
+	}
+}
+
 func TestCorrectNoCandidates(t *testing.T) {
 	d := Deps{
 		Config:    config.Defaults(),
