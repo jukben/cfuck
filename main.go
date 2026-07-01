@@ -14,6 +14,7 @@ import (
 	"github.com/jukben/cfuck/internal/rerun"
 	"github.com/jukben/cfuck/internal/run"
 	"github.com/jukben/cfuck/internal/safety"
+	"github.com/jukben/cfuck/internal/shell"
 	"github.com/jukben/cfuck/internal/ui"
 )
 
@@ -30,6 +31,8 @@ func dispatch(args []string, stdout io.Writer) int {
 		return 0
 	case "correct":
 		return runCorrect(args[1:], stdout)
+	case "init":
+		return runInit(args[1:], stdout)
 	default:
 		fmt.Fprintf(stdout, "unknown command: %s\n", args[0])
 		return 2
@@ -72,6 +75,21 @@ func runCorrect(args []string, stdout io.Writer) int {
 		return 1
 	}
 	fmt.Fprintln(stdout, chosen)
+	return 0
+}
+
+func runInit(args []string, stdout io.Writer) int {
+	if len(args) < 1 {
+		fmt.Fprintln(stdout, "usage: cfuck init <zsh|bash|fish>")
+		return 2
+	}
+	cfg, _ := config.Load()
+	out, err := shell.Init(args[0], cfg.Alias)
+	if err != nil {
+		fmt.Fprintln(stdout, err.Error())
+		return 2
+	}
+	fmt.Fprint(stdout, out)
 	return 0
 }
 
